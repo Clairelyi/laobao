@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夫妻勞保試算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, trustworthy advisor; calm and clear for couples at home
+   IDEA: a household pension statement two spouses fill in together
+   PICTURE: the live couple total, large, with a bar against their monthly goal
+   COLOUR+TYPE: brand mauve→champagne, burgundy serif headings, gold accent; Noto Serif TC + Noto Sans TC
+   LAYOUT: single calm column on phone; inputs left / result right above 860px */
+:root{color-scheme:light dark;--bg:light-dark(#F4EADF,#2A1D20);--top:light-dark(#BBA5A8,#3B2A2E);--card:light-dark(#FBF6EE,#35262A);--ink:light-dark(#3A2A2A,#F3E7DC);--mu:light-dark(#8C7A78,#C9B6B2);--bur:light-dark(#6E2A2F,#E9B7BC);--gold:light-dark(#B08A3E,#D9B36A);--line:light-dark(#E6D5C8,#4A363B);--hb:#8A9BB0;--wf:#C98A8F}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(180deg,var(--top) 0,var(--bg) 340px);background-color:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Noto Serif TC",serif;color:var(--bur);margin:0;line-height:1.2;text-wrap:balance}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:36px 0 18px}
+.pill{display:inline-block;background:#7A2E36;color:#fff;font-weight:900;font-size:14px;padding:5px 16px 5px 14px;border-radius:30px}
+.pill::before{content:"●";color:#C9A45C;margin-right:6px;font-size:11px;vertical-align:2px}
+header h1{font-size:clamp(32px,8vw,46px);margin-top:14px}
+header h1 em{font-style:normal;color:var(--gold)}
+header p{margin:10px 0 0;color:var(--mu);max-width:36em}
+.by{margin-top:12px;font-size:14px;color:var(--bur);font-weight:700}
+</style>
+<header class="wrap">
+  <span class="pill">劉宜明 CFP 財務顧問</span>
+  <h1>夫妻<em>勞保</em>退休金試算</h1>
+  <p>輸入兩個人的投保薪資、年資和打算幾歲請領，馬上算出夫妻每月能領多少，以及離退休生活費還差多少。</p>
+</header>
+
+<style>
+.grid{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);padding-bottom:20px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.res{position:sticky;top:16px}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 10px 30px rgba(110,42,47,.10)}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.dot{width:34px;height:34px;border-radius:50%;flex:none}
+.who h2{font-size:22px}
+label{display:block;font-weight:700;font-size:15px;margin:12px 0 6px}
+.hint{font-weight:400;color:var(--mu);font-size:13px;margin-left:6px}
+.row{display:flex;gap:10px;align-items:center}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;min-height:46px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=range]{padding:0;min-height:30px;accent-color:#6E2A2F;border:0;background:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:6px 14px;border-radius:30px;border:1.5px solid var(--gold);background:transparent;color:var(--bur);cursor:pointer}
+.chips button.on{background:var(--gold);color:#fff}
+.goal{margin-top:4px}
+</style>
+<main class="wrap grid">
+  <div>
+    <section class="card" id="c-h"></section>
+    <section class="card" id="c-w" style="margin-top:18px"></section>
+    <section class="card goal" style="margin-top:18px">
+      <h2 style="font-size:22px">退休後夫妻每月生活費</h2>
+      <label for="goal">目標金額（元／月）<span class="hint">兩人合計</span></label>
+      <input id="goal" type="number" inputmode="numeric" min="0" step="1000" value="100000">
+      <div class="chips" id="goalChips"></div>
+    </section>
+  </div>
+
+<style>
+.res h2{font-size:20px;color:var(--mu);font-family:"Noto Sans TC",sans-serif;font-weight:700}
+.big{font-family:"Noto Serif TC",serif;font-weight:900;color:var(--bur);font-size:clamp(44px,12vw,64px);line-height:1.05;margin:6px 0 4px}
+.big small{font-size:20px;color:var(--mu);font-family:"Noto Sans TC",sans-serif;font-weight:700;margin-left:6px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.split div{border-radius:14px;padding:10px 12px;color:#fff}
+.split b{display:block;font-size:22px}.split span{font-size:13px;opacity:.9}
+.bar{height:22px;border-radius:12px;background:repeating-linear-gradient(45deg,transparent 0 8px,rgba(110,42,47,.12) 8px 16px),var(--bg);border:1.5px dashed var(--bur);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:10px;transition:width .4s}
+.gapline{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:15px;flex-wrap:wrap}
+.gapline b{color:var(--bur);font-size:20px}
+.how{margin-top:14px;font-size:14px;color:var(--mu);border-top:1px solid var(--line);padding-top:12px}
+.how p{margin:4px 0}
+.ages{margin-top:16px}
+.ages h3{margin:0 0 8px;font-size:15px}
+.ag{display:grid;grid-template-columns:3.4em minmax(0,1fr) 5.6em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.ag .t{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.ag .t i{display:block;height:100%;background:var(--wf)}
+.ag.cur{font-weight:900;color:var(--bur)}.ag.cur .t i{background:var(--bur)}
+.ag .v{text-align:right}
+</style>
+  <aside class="card res" aria-live="polite">
+    <h2>夫妻每月勞保合計</h2>
+    <div class="big num" id="tot">—</div>
+    <div class="split">
+      <div style="background:var(--hb)"><span>先生</span><b class="num" id="vh">—</b></div>
+      <div style="background:var(--wf)"><span>太太</span><b class="num" id="vw">—</b></div>
+    </div>
+    <div class="bar"><i id="barI" style="width:0"></i></div>
+    <div class="gapline"><span id="cover">—</span><span>每月缺口 <b class="num" id="gap">—</b></span></div>
+    <div class="ages"><h3>不同請領年齡，夫妻每月合計</h3><div id="ages"></div></div>
+    <div class="how" id="how"></div>
+  </aside>
+</main>
+
+<style>
+.cta{margin:8px auto 0;padding-bottom:28px}
+.ctaBox{background:#6E2A2F;color:#fff;border-radius:22px;padding:24px;text-align:center}
+.ctaBox h2{color:#fff;font-size:clamp(24px,6vw,30px)}
+.ctaBox p{margin:10px auto 18px;max-width:30em;opacity:.92}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:10px 28px;border-radius:40px;background:#06C755;color:#fff;font-weight:900;font-size:18px;text-decoration:none}
+.alt{display:block;margin-top:12px;font-size:14px;opacity:.85}
+.note{font-size:13px;color:var(--mu);margin-top:18px;line-height:1.7}
+</style>
+<section class="wrap cta">
+  <div class="ctaBox">
+    <h2>想把缺口補起來？</h2>
+    <p>勞保只是退休金的第一層。加上勞退、儲蓄與投資，一起幫你們排出完整的夫妻退休計畫。</p>
+    <a class="btn" id="lineBtn" href="#" target="_blank" rel="noopener">加 LINE 預約諮詢</a>
+    <span class="alt" id="lineAlt">LINE ID：<span id="lineId"></span></span>
+  </div>
+  <p class="note">試算依勞保老年年金公式：第一式＝平均月投保薪資 × 年資 × 0.775% ＋ 3,000；第二式＝平均月投保薪資 × 年資 × 1.55%，擇優計算。平均月投保薪資取最高60個月平均，上限 45,800 元。法定請領年齡以 65 歲計（民國51年以後出生者），提前請領每年減給 4%、最多5年；延後請領每年增給 4%、最多5年。本試算僅供參考，實際金額以勞保局核定為準。</p>
+</section>
+
+<script>
+{
+const LINE_URL = "https://lin.ee/YHFnz8G";      // ← 你的 LINE 加好友連結
+const LINE_ID  = "";      // ← 你的 LINE ID（顯示用）
+const CAP = 45800;
+const fmt = n => Math.round(n).toLocaleString("zh-TW");
+const P = {
+  h:{name:"先生",color:"var(--hb)",sal:45800,yrs:40,age:65},
+  w:{name:"太太",color:"var(--wf)",sal:45800,yrs:40,age:65}
+};
+try{const s=JSON.parse(localStorage.getItem("laobao-couple")||"null");if(s&&s.h&&s.w){Object.assign(P.h,s.h);Object.assign(P.w,s.w);if(s.goal)document.getElementById("goal").value=s.goal}}catch(e){}
+
+function card(k){
+  const p=P[k], ages=[];
+  for(let a=60;a<=70;a++)ages.push(`<option value="${a}"${a==p.age?" selected":""}>${a} 歲${a<65?"（提前 −"+(65-a)*4+"%）":a>65?"（延後 +"+(a-65)*4+"%）":"（法定）"}</option>`);
+  document.getElementById("c-"+k).innerHTML=`
+  <div class="who"><span class="dot" style="background:${p.color}"></span><h2>${p.name}</h2></div>
+  <label for="${k}-sal">平均月投保薪資（元）<span class="hint">上限 45,800</span></label>
+  <input id="${k}-sal" type="number" inputmode="numeric" min="0" max="${CAP}" step="100" value="${p.sal}">
+  <label for="${k}-yrs">投保年資（年）<span class="hint">例：25歲做到65歲＝40年</span></label>
+  <div class="row"><input id="${k}-yrsR" type="range" min="15" max="45" step="1" value="${p.yrs}" aria-label="${p.name}投保年資滑桿"><input id="${k}-yrs" type="number" inputmode="decimal" min="15" max="50" step="0.5" value="${p.yrs}" style="width:6.5em;flex:none"></div>
+  <label for="${k}-age">幾歲開始請領</label>
+  <select id="${k}-age">${ages.join("")}</select>`;
+  const sal=document.getElementById(k+"-sal"),yrs=document.getElementById(k+"-yrs"),yr=document.getElementById(k+"-yrsR"),age=document.getElementById(k+"-age");
+  sal.addEventListener("input",()=>{p.sal=+sal.value||0;calc()});
+  sal.addEventListener("change",()=>{if(p.sal>CAP){p.sal=CAP;sal.value=CAP}calc()});
+  yrs.addEventListener("input",()=>{p.yrs=+yrs.value||0;yr.value=p.yrs;calc()});
+  yr.addEventListener("input",()=>{p.yrs=+yr.value;yrs.value=p.yrs;calc()});
+  age.addEventListener("change",()=>{p.age=+age.value;calc()});
+}
+function pension(p,ageOverride){
+  const s=Math.min(p.sal,CAP), y=p.yrs;
+  if(y<15||s<=0)return {m:0,a:0,b:0,base:0,ok:false};
+  const a=s*y*0.00775+3000, b=s*y*0.0155, base=Math.max(a,b);
+  const ag=ageOverride??p.age, adj=1+0.04*Math.max(-5,Math.min(5,ag-65));
+  return {m:Math.round(base*adj),a,b,base,adj,ok:true};
+}
+function calc(){
+  const goal=+document.getElementById("goal").value||0;
+  const h=pension(P.h), w=pension(P.w), t=h.m+w.m;
+  document.getElementById("tot").innerHTML=fmt(t)+"<small>元／月</small>";
+  document.getElementById("vh").textContent=h.ok?fmt(h.m):"年資未滿15年";
+  document.getElementById("vw").textContent=w.ok?fmt(w.m):"年資未滿15年";
+  const pct=goal?Math.min(100,t/goal*100):0;
+  document.getElementById("barI").style.width=pct+"%";
+  document.getElementById("cover").textContent=goal?`勞保可支應 ${Math.round(t/goal*100)}%`:"請輸入生活費目標";
+  const g=goal-t;
+  document.getElementById("gap").textContent=g>0?fmt(g)+" 元":"沒有缺口";
+  let rows="",mx=0;const vals=[];
+  for(let a=60;a<=70;a++){const v=pension(P.h,a).m+pension(P.w,a).m;vals.push([a,v]);mx=Math.max(mx,v)}
+  const cur=P.h.age===P.w.age?P.h.age:null;
+  for(const [a,v] of vals)if(a%2===0||a===65||a===cur)rows+=`<div class="ag${a===cur?" cur":""}"><span>${a}歲</span><span class="t"><i style="width:${mx?v/mx*100:0}%"></i></span><span class="v num">${fmt(v)}</span></div>`;
+  document.getElementById("ages").innerHTML=rows;
+  const line=(n,p,q)=>p.ok?`<p>${n}：${fmt(Math.min(q.sal||0,CAP))} × ${q.yrs}年 × 1.55% ＝ ${fmt(p.b)}${p.a>p.b?`（第一式 ${fmt(p.a)} 較高，採第一式）`:""}${p.adj!==1?`，× ${Math.round(p.adj*100)}% ＝ ${fmt(p.m)}`:""}</p>`:`<p>${n}：投保年資需滿15年才能請領年金</p>`;
+  document.getElementById("how").innerHTML="<p><b>怎麼算的</b></p>"+line("先生",h,P.h)+line("太太",w,P.w);
+  try{localStorage.setItem("laobao-couple",JSON.stringify({h:P.h,w:P.w,goal}))}catch(e){}
+}
+card("h");card("w");
+const gc=document.getElementById("goalChips"),gi=document.getElementById("goal");
+gc.innerHTML=[60000,80000,100000,120000].map(v=>`<button type="button" data-v="${v}">${v/10000} 萬</button>`).join("");
+const mark=()=>gc.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.v===+gi.value));
+gc.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;gi.value=b.dataset.v;mark();calc()});
+gi.addEventListener("input",()=>{mark();calc()});
+const lb=document.getElementById("lineBtn"),la=document.getElementById("lineAlt");
+if(LINE_URL){lb.href=LINE_URL}else{lb.removeAttribute("target");lb.href="https://www.instagram.com/claire__liu/";lb.textContent="IG 私訊預約諮詢";lb.style.background="#B08A3E"}
+if(LINE_ID){document.getElementById("lineId").textContent=LINE_ID}else{la.textContent="IG：@claire__liu"}
+mark();calc();
+}
+</script>
+</body>
+</html>
